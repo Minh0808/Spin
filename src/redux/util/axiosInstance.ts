@@ -1,0 +1,59 @@
+import axios from 'axios'
+import queryString from 'query-string'
+
+const axiosInstance = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  paramsSerializer: (params) =>
+    queryString.stringify(params, {
+      arrayFormat: 'none'
+    })
+})
+
+axiosInstance.interceptors.request.use(
+  (config) => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token')
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+      }
+    }
+
+    if (config.data instanceof FormData) {
+    } else {
+      if (!config.headers['Content-Type']) {
+        config.headers['Content-Type'] = 'application/json'
+      }
+    }
+
+    return config
+  },
+  (error) => Promise.reject(error)
+)
+
+axiosInstance.interceptors.response.use(
+  (response) => {
+    if (typeof window !== 'undefined') {
+      const auth = response.headers?.authorization || response.headers?.Authorization
+      if (auth) {
+        const token = auth.replace(/^Bearer\s+/i, '')
+        localStorage.setItem('token', token)
+      }
+    }
+    return response
+  },
+  (error) => {
+    if (typeof window !== 'undefined') {
+      if (error.response?.status === 401) {
+        localStorage.removeItem('token')
+        window.location.href = '/'
+      }
+      if (error.response?.status === 403) {
+        localStorage.removeItem('token')
+        window.location.href = '/'
+      }
+    }
+    return Promise.reject(error)
+  }
+)
+
+export default axiosInstance
