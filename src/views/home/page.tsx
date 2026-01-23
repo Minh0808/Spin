@@ -8,6 +8,10 @@ import { ToastContainer } from 'react-toastify';
 import Nav from '../nav';
 
 const HomePage = () => {
+  const token =
+  typeof window !== 'undefined'
+    ? localStorage.getItem('token')
+    : null;
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -15,7 +19,7 @@ const HomePage = () => {
   }, []);
 
   const Profile = useGetProfileQuery(undefined, {
-    skip: !isMounted,
+    skip: !isMounted || !token,
   });
 
   const idUser = Profile.data?.id || '';

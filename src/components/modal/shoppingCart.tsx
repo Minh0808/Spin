@@ -14,9 +14,20 @@ type Props = {
   onClose: () => void;
   idUser: string;
 };
+const token =
+  typeof window !== 'undefined'
+    ? localStorage.getItem('token')
+    : null;
+
 const ShoppingCartModal: React.FC<Props> = ({ isOpen, onClose, idUser }) => {
-  const { data: ListProducts } = useGetProductsQuery();
-  const { data: ListVouchers } = useGetVoucherByIdQuery(idUser, { skip: !idUser });
+  const { data: ListProducts } = useGetProductsQuery(undefined, {
+    skip: !token,
+  });
+
+  const { data: ListVouchers } = useGetVoucherByIdQuery(idUser, {
+    skip: !idUser || !token,
+  });
+
   const [updateVoucherQuantity] = useUpdateVoucherQuantityMutation();
   const [isVoucherModalOpen, setIsVoucherModalOpen] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState<any>(null);
