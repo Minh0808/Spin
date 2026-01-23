@@ -1,16 +1,31 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
+import { useGetProfileQuery, useUpdateProfileMutation } from '@/redux/services/api/auth';
+import { useCreateVoucherMutation } from '@/redux/services/api/voucher';
 import Image from 'next/image';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-const segments = ['50k', '100k', '200k', '500k', '1tr', '2tr', '5tr', '10tr', '50tr', '100tr', '500tr', '1 tỷ'];
+const segments = ['10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%', '0', 'Free Ship'];
 const angle = 360 / segments.length;
 
-const Rotation = () => {
+type Props = {
+  Profile: ReturnType<typeof useGetProfileQuery>;
+  idUser: string;
+};
+const Rotation = ({ Profile, idUser }: Props) => {
+  const [Voucher] = useCreateVoucherMutation();
+  const [updateProfile] = useUpdateProfileMutation();
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [idle, setIdle] = useState(true);
   const [prize, setPrize] = useState<string | null>(null);
+  const [outOfTurns, setOutOfTurns] = useState(false);
   const rotationRef = useRef(0);
+  const [rotationTimes, setRotationTimes] = useState(Profile.data?.rotationTimes ?? 0);
+
+  useEffect(() => {
+    setRotationTimes(Profile.data?.rotationTimes ?? 0);
+  }, [Profile.data?.rotationTimes]);
 
   const gradient = useMemo(() => {
     return segments
@@ -42,14 +57,18 @@ const Rotation = () => {
   );
 
   const pickPrize = (deg: number) => {
-    const normalized = ((deg % 360) + 360) % 360; // 0-359
-    const pointerAngle = (360 - normalized) % 360; // vì bánh xe quay, kim đứng yên
+    const normalized = ((deg % 360) + 360) % 360;
+    const pointerAngle = (360 - normalized) % 360;
     const idx = Math.floor(pointerAngle / angle) % segments.length;
     return segments[idx];
   };
 
-  const spin = () => {
+  const spin = async () => {
     if (spinning) return;
+    if (rotationTimes === 0) {
+      setOutOfTurns(true);
+      return;
+    }
 
     const wheel = document.getElementById('wheel');
     if (!wheel) return;
@@ -66,10 +85,27 @@ const Rotation = () => {
     rotationRef.current = target;
     setRotation(target);
 
-    setTimeout(() => {
+    setTimeout(async () => {
       setSpinning(false);
       const win = pickPrize(target);
       setPrize(win);
+
+      if (win !== '0' && win !== 'Free Ship') {
+        const payload = {
+          code: `VOUCHER_${win}`,
+          idUser: idUser || '',
+          discount: Number(win.replace('%', '')),
+          expirationDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        };
+        await Voucher(payload);
+        await updateProfile({
+          id: idUser,
+          data: {
+            ...Profile.data,
+            rotationTimes: (Profile.data?.rotationTimes ) - 1,
+          },
+        });
+      }
     }, 4200);
   };
 
@@ -105,17 +141,55 @@ const Rotation = () => {
           className="w-full h-full object-cover"
         />
       </button>
-
-      {/* Modal thông báo trúng thưởng */}
       {prize && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-white rounded-2xl p-6 shadow-xl text-center max-w-sm w-[90%]">
-            <h2 className="text-xl font-bold text-red-700 mb-2">Chúc mừng!</h2>
-            <p className="text-lg">
-              Bạn trúng: <span className="font-bold">{prize}</span>
-            </p>
+            {prize === '0' ? (
+              <>
+                <h2 className="text-xl font-bold text-gray-700 mb-2">Chúc bạn may mắn lần sau!</h2>
+                <button
+                  onClick={() => setPrize(null)}
+                  className="mt-4 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition"
+                >
+                  Đóng
+                </button>
+              </>
+            ) : prize === 'Free Ship' ? (
+              <>
+                <h2 className="text-xl font-bold text-green-700 mb-2">Chúc mừng!</h2>
+                <p className="text-lg">
+                  Bạn được miễn phí vận chuyển
+                </p>
+                <button
+                  onClick={() => setPrize(null)}
+                  className="mt-4 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition"
+                >
+                  Đóng
+                </button>
+              </>
+            ) : (
+              <>
+                <h2 className="text-xl font-bold text-red-700 mb-2">Chúc mừng!</h2>
+                <p className="text-lg">
+                  Bạn đã trúng voucher giảm giá: <span className="font-bold">{prize}</span>
+                </p>
+                <button
+                  onClick={() => setPrize(null)}
+                  className="mt-4 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition"
+                >
+                  Đóng
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      {outOfTurns && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-2xl p-6 shadow-xl text-center max-w-sm w-[90%]">
+            <h2 className="text-xl font-bold text-red-700 mb-2">Bạn đã hết lượt quay!</h2>
             <button
-              onClick={() => setPrize(null)}
+              onClick={() => setOutOfTurns(false)}
               className="mt-4 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition"
             >
               Đóng

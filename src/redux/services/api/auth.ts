@@ -1,7 +1,7 @@
 import { loginSuccess, logout } from '@/redux/slices/authSlice';
 import axiosBaseQuery from '@/redux/util/baseQuery';
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { LoginRequest, LoginResponse } from '../../types/auth';
+import { LoginRequest, LoginResponse, ProfileResponse } from '../../types/auth';
 
 
 export const authApi = createApi({
@@ -11,6 +11,14 @@ export const authApi = createApi({
   refetchOnFocus: true,
   refetchOnReconnect: true,
   endpoints: (builder) => ({
+    getProfile: builder.query<ProfileResponse, void>({
+      query: () => ({
+        url: '/profile',
+        method: 'GET',
+      }),
+      providesTags: ['Auth'],
+    }),
+
     login: builder.mutation<LoginResponse, LoginRequest>({
       query: (body) => ({
         url: '/login',
@@ -43,7 +51,16 @@ export const authApi = createApi({
       },
       invalidatesTags: ['Auth'],
     }),
+
+    updateProfile: builder.mutation<void, { id: string; data: ProfileResponse }>({
+      query: ({ id, data }) => ({
+        url: `/profile-update/${id}`,
+        method: 'PUT',
+        data,
+      }),
+      invalidatesTags: ['Auth'],
+    }),
   }),
 });
 
-export const { useLoginMutation, useLogoutMutation } = authApi;
+export const { useGetProfileQuery, useLoginMutation, useLogoutMutation, useUpdateProfileMutation } = authApi;
