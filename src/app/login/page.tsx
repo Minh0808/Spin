@@ -3,8 +3,7 @@
 import images from '@/configs/images';
 import { useLoginMutation } from '@/redux/services/api/auth';
 import { Checkbox, message } from 'antd';
-import router from 'next/router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { IoIosEye, IoIosEyeOff } from 'react-icons/io';
 
 const AuthLogin = () => {
@@ -28,20 +27,7 @@ const AuthLogin = () => {
     }
   };
 
-  const token =
-    typeof window !== 'undefined'
-      ? document.cookie
-          .split('; ')
-          .find((row) => row.startsWith('token='))
-          ?.split('=')[1]
-      : undefined;
-
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      router.push('/');
-    }
-  }, [token]);
+  
   return (
     <div
       style={{
@@ -51,7 +37,7 @@ const AuthLogin = () => {
         backgroundRepeat: 'no-repeat',
       }}
       className="h-screen flex items-center justify-center">
-      <div className="flex flex-col gap-6 max-w-132 w-full max-h-fit sm:max-h-163.75 h-full m-auto px-6 sm:px-12 py-6 sm:py-8 border border-[#FFFFFF] rounded-xl rounded-6 bg-linear-to-b from-white/80 to-[#AAD6FF]/80">
+      <div className="flex flex-col gap-6 max-w-80 md:max-w-132 w-full max-h-fit md:max-h-163.75 h-full m-auto px-6 sm:px-12 py-6 sm:py-8 border border-[#FFFFFF] rounded-xl rounded-6 bg-linear-to-b from-white/80 to-[#AAD6FF]/80">
         <div className="flex flex-col gap-12">
           <div
             id="loginTitle"

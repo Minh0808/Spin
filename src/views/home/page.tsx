@@ -30,7 +30,7 @@ const HomePage = () => {
           muted
           loop
           playsInline
-          className="absolute inset-0 w-full h-full object-cover scale-110"
+          className="absolute inset-0 w-full h-full object-cover md:scale-110"
         >
           <source src={images.bgVideo} />
         </video>

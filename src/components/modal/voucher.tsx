@@ -47,7 +47,7 @@ const VoucherModal: React.FC<Props> = ({ isOpen, onClose, ListVouchers, selected
       {ListVouchers?.data?.length === 0 ? (
         <p>Không có mã giảm giá</p>
       ) : (
-        <div className="max-h-100 overflow-y-auto">
+        <div className="max-h-100 overflow-y-auto flex flex-row gap-2 md:flex-col">
           {ListVouchers?.data
             ?.filter((voucher: any) => voucher.quantity > 0)
             .map((voucher: any) => {
@@ -58,9 +58,9 @@ const VoucherModal: React.FC<Props> = ({ isOpen, onClose, ListVouchers, selected
               <div
                 key={voucher._id}
                 onClick={() => setTempSelected(voucher)}
-                className={`mb-2 p-2 border rounded cursor-pointer
+                className={`mb-2 p-2 border rounded cursor-pointer w-fit md:w-full
                   ${isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center flex-col md:flex-row gap-2">
                   <input
                     type="checkbox"
                     checked={isSelected}
@@ -69,7 +69,7 @@ const VoucherModal: React.FC<Props> = ({ isOpen, onClose, ListVouchers, selected
                     tabIndex={-1}
                   />
                   <Image src={images.voucher} alt="Voucher" width={50} height={50} className="object-cover" />
-                  <div className="flex flex-col flex-1">
+                  <div className="flex flex-col">
                     <span className="font-bold text-nowrap">Mã: {voucher.code}</span>
                     <span>Giảm giá: {voucher.discount}%</span>
                   </div>

@@ -45,11 +45,31 @@ const Rotation = ({ Profile, idUser }: Props) => {
         return (
           <div
             key={i}
-            className="absolute inset-0 flex items-center justify-center"
+            className="absolute inset-0 flex items-center justify-center spin-label"
             style={{
-              transform: `rotate(${mid}deg) translateY(-140px) rotate(${-mid}deg)`,
-            }}>
-            <span className={`text-lg font-bold ${i % 2 === 0 ? 'text-white' : 'text-red-700'}`}>{item}</span>
+              '--label-translate': '-110px',
+              transform: `rotate(${mid}deg) translateY(var(--label-translate)) rotate(${-mid}deg)`,
+            } as React.CSSProperties}
+          >
+            <span
+              className={`
+              font-bold
+              text-xs
+              md:text-lg
+              ${i % 2 === 0 ? 'text-white' : 'text-red-700'}
+              text-center
+              wrap-break-word
+              w-12
+              md:w-auto
+              spin-label
+            `}
+              style={{
+                wordBreak: 'break-word',
+                whiteSpace: 'normal',
+              }}
+            >
+              {item}
+            </span>
           </div>
         );
       }),
@@ -111,12 +131,12 @@ const Rotation = ({ Profile, idUser }: Props) => {
 
   return (
     <div className="flex items-center justify-center">
-      <div className="absolute top-[calc(50%-220px)] z-30 text-4xl drop-shadow">🔻</div>
-      <div className="absolute w-105 h-105 rounded-full bg-white shadow-2xl" />
+      <div className="absolute top-[calc(50%-160px)] md:top-[calc(50%-220px)] z-30 text-2xl md:text-4xl drop-shadow">🔻</div>
+      <div className="absolute w-75 h-75 md:w-105 md:h-105 rounded-full bg-white shadow-2xl" />
       <div className={`${idle ? 'slow-spin' : ''}`}>
         <div
           id="wheel"
-          className="relative w-100 h-100 rounded-full overflow-hidden"
+          className="relative w-70 h-70 md:w-100 md:h-100 rounded-full overflow-hidden text-xs"
           style={{
             transform: `rotate(${rotation}deg)`,
             transition: spinning ? 'transform 4.2s cubic-bezier(0.2, 0.6, 0.1, 1)' : undefined,
@@ -138,7 +158,7 @@ const Rotation = ({ Profile, idUser }: Props) => {
           loading="eager"
           width={96}
           height={96}
-          className="w-full h-full object-cover"
+          className="md:w-full md:h-full object-cover"
         />
       </button>
       {prize && (

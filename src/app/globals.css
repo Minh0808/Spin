@@ -64,3 +64,9 @@ select:-webkit-autofill {
   from { width: 0 }
   to   { width: 69% }
 }
+
+@media (min-width: 768px) {
+  .spin-label {
+    --label-translate: -160px !important;
+  }
+}
