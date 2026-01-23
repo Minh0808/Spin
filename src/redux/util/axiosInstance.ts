@@ -10,15 +10,10 @@ const axiosInstance = axios.create({
     })
 })
 
-/**
- * REQUEST INTERCEPTOR
- */
 axiosInstance.interceptors.request.use(
   (config: any) => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('token')
-
-      // 🔐 Chỉ gắn token khi request yêu cầu auth
       if (config.requiresAuth) {
         if (!token) {
           return Promise.reject({
@@ -39,9 +34,6 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
-/**
- * RESPONSE INTERCEPTOR
- */
 axiosInstance.interceptors.response.use(
   (response) => {
     if (typeof window !== 'undefined') {
@@ -57,7 +49,6 @@ axiosInstance.interceptors.response.use(
     return response
   },
   (error) => {
-    // ❗ Bỏ qua lỗi token chưa sẵn sàng
     if (error?.code === 'AUTH_NOT_READY') {
       return Promise.reject(error)
     }
@@ -65,8 +56,6 @@ axiosInstance.interceptors.response.use(
     if (typeof window !== 'undefined') {
       if (error.response?.status === 401) {
         const hadToken = localStorage.getItem('token')
-
-        // 🔥 CHỈ redirect nếu trước đó đã từng login
         if (hadToken) {
           localStorage.removeItem('token')
           if (window.location.pathname !== '/login') {
