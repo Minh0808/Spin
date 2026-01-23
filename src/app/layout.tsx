@@ -7,16 +7,16 @@ const mulish = Mulish({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Lucky Spin",
-  description: "Ứng dụng Lucky Spin cho phép người dùng đăng nhập, quay thưởng và quản lý sản phẩm một cách nhanh chóng và an toàn.",
+  description: "Vòng quay may mắn nhận voucher",
   
   openGraph: {
     title: 'Lucky Spin',
     description: 'Quay thưởng – nhận quà – trải nghiệm mượt mà',
-    url: 'https://spin-weld-alpha.vercel.app',
+    url: 'https://spin-livid.vercel.app',
     siteName: 'Lucky Spin',
     images: [
       {
-        url: 'https://spin-weld-alpha.vercel.app/banner.jpg',
+        url: 'https://spin-livid.vercel.app/assets/images/banner.jpg',
         width: 1200,
         height: 630,
         alt: 'Lucky Spin Banner',
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Lucky Spin',
-    description: 'Quay thưởng trực tuyến – nhận quà hấp dẫn',
-    images: ['https://spin-weld-alpha.vercel.app/banner.jpg'],
+    description: 'Quay thưởng – nhận quà hấp dẫn',
+    images: ['https://spin-livid.vercel.app/assets/images/banner.jpg'],
   },
 };
 
