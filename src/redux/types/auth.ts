@@ -13,3 +13,12 @@ export interface LoginResponse {
     role: string;
   }
 }
+
+export interface ProfileResponse {
+  id: string;
+  phone: string;
+  name: string;
+  email: string;
+  role: string;
+  rotationTimes: number;
+}
