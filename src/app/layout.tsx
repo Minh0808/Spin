@@ -12,11 +12,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Lucky Spin',
     description: 'Quay thưởng – nhận quà – trải nghiệm mượt mà',
-    url: 'https://spin-livid.vercel.app',
+    url: 'https://spin-self-three.vercel.app/',
     siteName: 'Lucky Spin',
     images: [
       {
-        url: 'https://spin-livid.vercel.app/assets/images/banner.jpg',
+        url: 'https://spin-self-three.vercel.app/assets/images/banner.jpg',
         width: 1200,
         height: 630,
         alt: 'Lucky Spin Banner',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Lucky Spin',
     description: 'Quay thưởng – nhận quà hấp dẫn',
-    images: ['https://spin-livid.vercel.app/assets/images/banner.jpg'],
+    images: ['https://spin-self-three.vercel.app/assets/images/banner.jpg'],
   },
 };
 
